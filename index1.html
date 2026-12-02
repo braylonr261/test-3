@@ -1,0 +1,2517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBER-VAULT ESCAPE ROOM: ALGEBRA II EDITION</title>
+    <style>
+        /* =========================================================================
+           PRECISION ENGINEERING COLOR PALETTE & DESIGN TOKENS
+           Deep Emerald, Forest Green, Brushed Bronze, Metallic Silver
+           ========================================================================= */
+        :root {
+            --bg-abyss: #040d0a;
+            --bg-forest: #081c15;
+            --bg-emerald: #0d2b20;
+            --panel-glass: rgba(10, 32, 24, 0.88);
+            --bronze-light: #e0b370;
+            --bronze-mid: #b88342;
+            --bronze-dark: #6b461c;
+            --silver-light: #e2e8f0;
+            --silver-mid: #94a3b8;
+            --silver-dark: #475569;
+            --emerald-glow: #10b981;
+            --emerald-bright: #34d399;
+            --laser-red: #f43f5e;
+            --amber-warn: #f59e0b;
+            --font-display: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-display);
+            background-color: var(--bg-abyss);
+            color: var(--silver-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.14) 0%, transparent 55%),
+                radial-gradient(circle at 15% 85%, rgba(184, 131, 66, 0.12) 0%, transparent 45%),
+                linear-gradient(180deg, #040d0a 0%, #081c15 50%, #040d0a 100%);
+            overflow-x: hidden;
+        }
+
+        /* Subtle Blueprint Grid Overlay */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(to right, rgba(52, 211, 153, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(52, 211, 153, 0.04) 1px, transparent 1px);
+            background-size: 36px 36px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* =========================================================================
+           TOP PRECISION HUD BAR
+           ========================================================================= */
+        .hud-bar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: linear-gradient(180deg, rgba(6, 20, 15, 0.96) 0%, rgba(10, 32, 24, 0.92) 100%);
+            border-bottom: 2px solid var(--bronze-mid);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.65), inset 0 -1px 0 rgba(224, 179, 112, 0.3);
+            padding: 0.75rem 1.25rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .hud-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .brand-cluster {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .vault-emblem {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--bronze-light), var(--bronze-dark));
+            border: 1px solid var(--silver-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 14px rgba(224, 179, 112, 0.35);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, var(--bronze-light), var(--silver-light), var(--emerald-bright));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-sub {
+            font-size: 0.7rem;
+            letter-spacing: 0.14em;
+            color: var(--bronze-light);
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .hud-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        /* Chamber Step Indicator Pills */
+        .chamber-tracker {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            background: rgba(4, 13, 10, 0.85);
+            padding: 0.35rem 0.6rem;
+            border-radius: 10px;
+            border: 1px solid rgba(184, 131, 66, 0.45);
+        }
+
+        .chamber-pip {
+            width: 28px;
+            height: 24px;
+            border-radius: 6px;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--silver-dark);
+            color: var(--silver-mid);
+            background: rgba(15, 35, 27, 0.7);
+            transition: all 0.3s ease;
+        }
+
+        .chamber-pip.active {
+            border-color: var(--bronze-light);
+            background: linear-gradient(135deg, var(--bronze-mid), var(--bronze-dark));
+            color: #fff;
+            box-shadow: 0 0 10px rgba(224, 179, 112, 0.5);
+        }
+
+        .chamber-pip.unlocked {
+            border-color: var(--emerald-bright);
+            background: rgba(16, 185, 129, 0.25);
+            color: var(--emerald-bright);
+        }
+
+        /* HUD Telemetry Badges */
+        .hud-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: rgba(4, 13, 10, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            border-radius: 10px;
+            padding: 0.38rem 0.7rem;
+            font-size: 0.8rem;
+        }
+
+        .hud-label {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--silver-mid);
+            font-weight: 700;
+        }
+
+        .hud-val {
+            font-family: var(--font-mono);
+            font-weight: 700;
+            color: var(--silver-light);
+        }
+
+        .integrity-pips {
+            display: flex;
+            gap: 3px;
+        }
+
+        .integrity-cell {
+            width: 12px;
+            height: 14px;
+            border-radius: 3px;
+            background: var(--emerald-glow);
+            box-shadow: 0 0 6px rgba(16, 185, 129, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .integrity-cell.lost {
+            background: rgba(244, 63, 94, 0.25);
+            border: 1px solid var(--laser-red);
+            box-shadow: none;
+        }
+
+        .hud-btn {
+            background: linear-gradient(180deg, rgba(22, 54, 42, 0.9), rgba(10, 29, 22, 0.95));
+            border: 1px solid var(--bronze-mid);
+            color: var(--bronze-light);
+            border-radius: 9px;
+            padding: 0.4rem 0.7rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .hud-btn:hover {
+            border-color: var(--bronze-light);
+            background: rgba(184, 131, 66, 0.22);
+            color: #fff;
+        }
+
+        /* =========================================================================
+           MAIN STAGE & METALLIC STRUCTURED PANELS
+           ========================================================================= */
+        .main-stage {
+            position: relative;
+            z-index: 10;
+            flex: 1;
+            max-width: 1160px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 1.5rem 1.25rem 2.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .vault-chassis {
+            background: var(--panel-glass);
+            border: 1px solid rgba(184, 131, 66, 0.55);
+            border-radius: 18px;
+            box-shadow:
+                0 20px 50px rgba(0, 0, 0, 0.7),
+                inset 0 1px 0 rgba(226, 232, 240, 0.15),
+                inset 0 0 30px rgba(16, 185, 129, 0.06);
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Corner Rivets for Precision Vault Aesthetic */
+        .vault-chassis::before,
+        .vault-chassis::after {
+            content: "";
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, var(--silver-light), var(--bronze-dark));
+            border: 1px solid var(--bronze-light);
+            top: 12px;
+        }
+        .vault-chassis::before { left: 12px; }
+        .vault-chassis::after { right: 12px; }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* =========================================================================
+           INTRO / BRIEFING SCREEN
+           ========================================================================= */
+        .intro-grid {
+            text-align: center;
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 1rem 0.5rem;
+        }
+
+        .classification-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.35rem 0.9rem;
+            border-radius: 999px;
+            background: rgba(184, 131, 66, 0.16);
+            border: 1px solid var(--bronze-mid);
+            color: var(--bronze-light);
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 1.1rem;
+        }
+
+        .hero-heading {
+            font-size: clamp(1.85rem, 4vw, 2.85rem);
+            font-weight: 900;
+            letter-spacing: 0.04em;
+            line-height: 1.15;
+            margin-bottom: 0.85rem;
+            color: var(--silver-light);
+            text-shadow: 0 2px 16px rgba(0, 0, 0, 0.8);
+        }
+
+        .hero-heading span {
+            background: linear-gradient(90deg, var(--emerald-bright), var(--bronze-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-desc {
+            color: var(--silver-mid);
+            font-size: 0.98rem;
+            line-height: 1.6;
+            max-width: 650px;
+            margin: 0 auto 1.75rem;
+        }
+
+        .chamber-preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 0.85rem;
+            margin-bottom: 2rem;
+            text-align: left;
+        }
+
+        .chamber-card-mini {
+            background: rgba(4, 15, 11, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-top: 3px solid var(--bronze-mid);
+            border-radius: 12px;
+            padding: 0.95rem;
+        }
+
+        .chamber-card-mini .c-num {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--bronze-light);
+            letter-spacing: 0.08em;
+            margin-bottom: 0.25rem;
+        }
+
+        .chamber-card-mini .c-name {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--silver-light);
+            margin-bottom: 0.25rem;
+        }
+
+        .chamber-card-mini .c-std {
+            font-size: 0.76rem;
+            color: var(--emerald-bright);
+        }
+
+        /* Primary Bronze & Emerald Action Buttons */
+        .btn-bronze-primary {
+            background: linear-gradient(135deg, var(--bronze-light) 0%, var(--bronze-mid) 55%, var(--bronze-dark) 100%);
+            color: #07130e;
+            border: 1px solid #f5d59c;
+            border-radius: 12px;
+            padding: 0.85rem 1.85rem;
+            font-size: 0.95rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(184, 131, 66, 0.4);
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-bronze-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 26px rgba(224, 179, 112, 0.6);
+            filter: brightness(1.06);
+        }
+
+        .btn-bronze-primary:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-emerald-action {
+            background: linear-gradient(135deg, var(--emerald-bright) 0%, #059669 100%);
+            color: #03150e;
+            border: 1px solid #a7f3d0;
+            border-radius: 10px;
+            padding: 0.65rem 1.35rem;
+            font-size: 0.85rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
+            transition: all 0.2s ease;
+        }
+
+        .btn-emerald-action:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 22px rgba(52, 211, 153, 0.55);
+        }
+
+        .btn-emerald-action:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* =========================================================================
+           CHAMBER HEADER & SPLIT TERMINAL LAYOUT
+           ========================================================================= */
+        .chamber-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding-bottom: 1rem;
+            margin-bottom: 1.25rem;
+            border-bottom: 1px solid rgba(184, 131, 66, 0.35);
+        }
+
+        .chamber-title-block h2 {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--silver-light);
+            letter-spacing: 0.03em;
+        }
+
+        .chamber-title-block p {
+            font-size: 0.82rem;
+            color: var(--emerald-bright);
+            font-family: var(--font-mono);
+            margin-top: 0.15rem;
+        }
+
+        .terminal-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+        }
+
+        @media (max-width: 860px) {
+            .terminal-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .puzzle-module {
+            background: rgba(5, 16, 12, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            border-radius: 14px;
+            padding: 1.15rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 0.9rem;
+            position: relative;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .puzzle-module.solved {
+            border-color: var(--emerald-bright);
+            box-shadow: inset 0 0 24px rgba(16, 185, 129, 0.14);
+        }
+
+        .module-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .module-badge {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 0.22rem 0.6rem;
+            border-radius: 6px;
+            background: rgba(184, 131, 66, 0.2);
+            border: 1px solid var(--bronze-mid);
+            color: var(--bronze-light);
+            text-transform: uppercase;
+        }
+
+        .status-pill {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 0.22rem 0.6rem;
+            border-radius: 6px;
+            background: rgba(244, 63, 94, 0.15);
+            border: 1px solid rgba(244, 63, 94, 0.45);
+            color: #fda4af;
+        }
+
+        .status-pill.unlocked {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: var(--emerald-bright);
+            color: var(--emerald-bright);
+        }
+
+        .module-prompt {
+            font-size: 0.88rem;
+            color: var(--silver-light);
+            line-height: 1.5;
+        }
+
+        .math-readout {
+            background: #020806;
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            border-radius: 10px;
+            padding: 0.65rem 0.85rem;
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--emerald-bright);
+            text-align: center;
+            letter-spacing: 0.03em;
+        }
+
+        /* =========================================================================
+           CANVAS & SLIDER CONTROLS (CHAMBERS 1, 3, 4)
+           ========================================================================= */
+        .canvas-frame {
+            background: #020907;
+            border: 1px solid rgba(184, 131, 66, 0.5);
+            border-radius: 10px;
+            padding: 0.35rem;
+            position: relative;
+        }
+
+        canvas.vault-canvas {
+            width: 100%;
+            height: 220px;
+            display: block;
+            border-radius: 7px;
+        }
+
+        .slider-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+        }
+
+        .slider-row {
+            display: grid;
+            grid-template-columns: 95px 1fr 54px;
+            align-items: center;
+            gap: 0.6rem;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+        }
+
+        .slider-row label {
+            color: var(--bronze-light);
+            font-weight: 700;
+        }
+
+        .slider-row input[type="range"] {
+            accent-color: var(--emerald-bright);
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .slider-row span {
+            text-align: right;
+            color: var(--silver-light);
+            font-weight: 700;
+            background: rgba(15, 35, 27, 0.9);
+            padding: 0.15rem 0.4rem;
+            border-radius: 5px;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+        }
+
+        /* =========================================================================
+           KEYPAD & CLUE CARDS (CHAMBER 1B)
+           ========================================================================= */
+        .clue-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .clue-item {
+            background: rgba(11, 29, 22, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            border-radius: 8px;
+            padding: 0.5rem 0.7rem;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .clue-item.active-digit {
+            border-color: var(--bronze-light);
+            background: rgba(184, 131, 66, 0.18);
+        }
+
+        .clue-item.digit-ok {
+            border-color: var(--emerald-bright);
+            background: rgba(16, 185, 129, 0.14);
+        }
+
+        .pin-display {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+            margin: 0.25rem 0;
+        }
+
+        .pin-slot {
+            height: 46px;
+            background: #020806;
+            border: 2px solid var(--silver-dark);
+            border-radius: 9px;
+            font-family: var(--font-mono);
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--bronze-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .pin-slot.selected {
+            border-color: var(--bronze-light);
+            box-shadow: 0 0 12px rgba(224, 179, 112, 0.45);
+        }
+
+        .pin-slot.verified {
+            border-color: var(--emerald-bright);
+            color: var(--emerald-bright);
+        }
+
+        .keypad-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.4rem;
+        }
+
+        .key-btn {
+            background: linear-gradient(180deg, #163328 0%, #0b1d16 100%);
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            border-radius: 8px;
+            padding: 0.55rem 0;
+            font-family: var(--font-mono);
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--silver-light);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .key-btn:hover {
+            border-color: var(--bronze-light);
+            color: var(--bronze-light);
+            transform: translateY(-1px);
+        }
+
+        /* =========================================================================
+           INPUT NODES & LASER SWITCHES (CHAMBER 2 & 3B)
+           ========================================================================= */
+        .node-card {
+            background: rgba(10, 27, 20, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 10px;
+            padding: 0.65rem 0.8rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .node-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .vault-input {
+            background: #020806;
+            border: 1px solid var(--bronze-mid);
+            border-radius: 7px;
+            padding: 0.42rem 0.65rem;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--emerald-bright);
+            width: 96px;
+            text-align: center;
+            outline: none;
+        }
+
+        .vault-input:focus {
+            border-color: var(--bronze-light);
+            box-shadow: 0 0 10px rgba(224, 179, 112, 0.35);
+        }
+
+        /* Laser Beam Visual */
+        .laser-bar {
+            height: 6px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, transparent, var(--laser-red), #ff8fa3, var(--laser-red), transparent);
+            box-shadow: 0 0 12px var(--laser-red);
+            transition: all 0.4s ease;
+        }
+
+        .laser-bar.neutralized {
+            background: linear-gradient(90deg, transparent, var(--emerald-bright), transparent);
+            box-shadow: 0 0 8px rgba(52, 211, 153, 0.4);
+            opacity: 0.45;
+        }
+
+        .breaker-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.55rem;
+        }
+
+        .breaker-btn {
+            background: rgba(13, 33, 25, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            border-radius: 9px;
+            padding: 0.55rem;
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--silver-light);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .breaker-btn.selected {
+            border-color: var(--bronze-light);
+            background: rgba(184, 131, 66, 0.25);
+            color: var(--bronze-light);
+        }
+
+        .breaker-btn.rejected {
+            border-color: var(--laser-red);
+            background: rgba(244, 63, 94, 0.16);
+            color: #fda4af;
+            text-decoration: line-through;
+        }
+
+        /* =========================================================================
+           INVERSE TILE BUILDER (CHAMBER 3A) & TUMBLER RINGS (CHAMBER 4A)
+           ========================================================================= */
+        .tile-slots {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            background: #020806;
+            border: 1px solid rgba(184, 131, 66, 0.45);
+            border-radius: 10px;
+            padding: 0.7rem;
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .vault-select {
+            background: #0d2b20;
+            border: 1px solid var(--bronze-light);
+            border-radius: 6px;
+            padding: 0.3rem 0.5rem;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--bronze-light);
+            cursor: pointer;
+            outline: none;
+        }
+
+        .tumbler-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            background: rgba(10, 27, 20, 0.88);
+            border: 1px solid rgba(184, 131, 66, 0.35);
+            border-radius: 10px;
+            padding: 0.65rem 0.8rem;
+        }
+
+        .tumbler-dial {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: #020806;
+            border: 1px solid var(--bronze-mid);
+            border-radius: 8px;
+            padding: 0.25rem;
+        }
+
+        .dial-step-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            background: #123326;
+            color: var(--bronze-light);
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .dial-step-btn:hover {
+            background: var(--bronze-mid);
+            color: #040d0a;
+        }
+
+        /* =========================================================================
+           BLAST DOOR TRANSITION BAR & HINT / TOAST FEEDBACK
+           ========================================================================= */
+        .chamber-footer {
+            margin-top: 1.25rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(184, 131, 66, 0.35);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .hint-drawer {
+            margin-top: 0.9rem;
+            background: rgba(184, 131, 66, 0.14);
+            border: 1px solid var(--bronze-light);
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            font-size: 0.84rem;
+            color: #fde68a;
+            line-height: 1.5;
+        }
+
+        /* Blast Door Slide Overlay */
+        .blast-door-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 90;
+            pointer-events: none;
+            display: flex;
+        }
+
+        .door-half {
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(135deg, #071912 0%, #0d2b20 50%, #05110c 100%);
+            border: 3px solid var(--bronze-mid);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.65s cubic-bezier(0.65, 0, 0.35, 1);
+        }
+
+        .door-left {
+            transform: translateX(-102%);
+            border-right: 4px solid var(--bronze-light);
+        }
+
+        .door-right {
+            transform: translateX(102%);
+            border-left: 4px solid var(--bronze-light);
+        }
+
+        .blast-door-overlay.closed .door-left,
+        .blast-door-overlay.closed .door-right {
+            transform: translateX(0%);
+        }
+
+        .door-seal-text {
+            font-family: var(--font-mono);
+            font-weight: 800;
+            font-size: 1.1rem;
+            letter-spacing: 0.15em;
+            color: var(--bronze-light);
+            text-transform: uppercase;
+            padding: 0.6rem 1.1rem;
+            border: 1px solid var(--bronze-light);
+            border-radius: 8px;
+            background: rgba(4, 13, 10, 0.9);
+        }
+
+        /* Toast Alert */
+        .toast-alert {
+            position: fixed;
+            bottom: 1.25rem;
+            right: 1.25rem;
+            z-index: 100;
+            background: rgba(7, 22, 16, 0.96);
+            border: 1px solid var(--bronze-light);
+            border-left: 4px solid var(--emerald-bright);
+            border-radius: 10px;
+            padding: 0.75rem 1.1rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--silver-light);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
+            transform: translateY(130%);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .toast-alert.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast-alert.error {
+            border-left-color: var(--laser-red);
+        }
+
+        @keyframes shakeChassis {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-7px); }
+            40%, 80% { transform: translateX(7px); }
+        }
+
+        .shake {
+            animation: shakeChassis 0.4s ease;
+        }
+
+        /* =========================================================================
+           VICTORY & DEBRIEF REPORT
+           ========================================================================= */
+        .debrief-kpis {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 0.85rem;
+            margin: 1.4rem 0;
+        }
+
+        .kpi-box {
+            background: rgba(4, 15, 11, 0.9);
+            border: 1px solid rgba(184, 131, 66, 0.45);
+            border-radius: 12px;
+            padding: 0.95rem;
+            text-align: center;
+        }
+
+        .kpi-box .k-title {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--silver-mid);
+        }
+
+        .kpi-box .k-val {
+            font-family: var(--font-mono);
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: var(--bronze-light);
+            margin-top: 0.25rem;
+        }
+
+        .mastery-table {
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+            text-align: left;
+            background: rgba(4, 13, 10, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .mastery-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding-bottom: 0.55rem;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+            font-size: 0.85rem;
+        }
+
+        .mastery-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Mechanical Blast Door Transition Overlay -->
+    <div id="blastDoorOverlay" class="blast-door-overlay">
+        <div class="door-half door-left">
+            <div class="door-seal-text">CHAMBER SEAL</div>
+        </div>
+        <div class="door-half door-right">
+            <div class="door-seal-text">ENGAGED</div>
+        </div>
+    </div>
+
+    <!-- Top Precision HUD -->
+    <header class="hud-bar">
+        <div class="hud-inner">
+            <div class="brand-cluster">
+                <div class="vault-emblem">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#040d0a" stroke-width="2.4">
+                        <circle cx="12" cy="12" r="9"/>
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="brand-title">CYBER-VAULT ESCAPE ROOM</div>
+                    <div class="brand-sub">Algebra II Precision Lock-Cracking</div>
+                </div>
+            </div>
+
+            <div class="hud-controls">
+                <!-- 4 Vault Chambers Progress -->
+                <div class="chamber-tracker" title="Vault Chambers Progress">
+                    <span class="hud-label" style="margin-right: 4px;">Vault</span>
+                    <div id="pip1" class="chamber-pip active">01</div>
+                    <div id="pip2" class="chamber-pip">02</div>
+                    <div id="pip3" class="chamber-pip">03</div>
+                    <div id="pip4" class="chamber-pip">04</div>
+                </div>
+
+                <!-- Countdown / Zen Timer -->
+                <div class="hud-badge">
+                    <span class="hud-label" id="timerModeLabel">Timer</span>
+                    <span class="hud-val" id="hudTimer">15:00</span>
+                    <button id="zenToggleBtn" class="hud-btn" style="padding: 0.2rem 0.45rem; font-size: 0.68rem;" onclick="toggleZenMode()" title="Switch between Countdown and Zen Mode">
+                        Zen Off
+                    </button>
+                </div>
+
+                <!-- Security Integrity (Strikes) -->
+                <div class="hud-badge" title="Security Integrity: Wrong lock attempts drain integrity">
+                    <span class="hud-label">Integrity</span>
+                    <div class="integrity-pips" id="integrityPips">
+                        <div class="integrity-cell"></div>
+                        <div class="integrity-cell"></div>
+                        <div class="integrity-cell"></div>
+                        <div class="integrity-cell"></div>
+                        <div class="integrity-cell"></div>
+                    </div>
+                </div>
+
+                <!-- Hints Button -->
+                <button class="hud-btn" onclick="requestChamberHint()">
+                    <span>💡</span> Hint (<span id="hudHints">4</span>)
+                </button>
+
+                <!-- Web Audio Sound Toggle -->
+                <button class="hud-btn" id="audioToggleBtn" onclick="toggleAudio()">
+                    <span>🔊</span> SFX On
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Interactive Vault Stage -->
+    <main class="main-stage">
+
+        <!-- ==================== SCREEN 0: VAULT BRIEFING ==================== -->
+        <section id="introScreen" class="vault-chassis">
+            <div class="intro-grid">
+                <div class="classification-tag">
+                    <span>🔐</span> Security Clearance: Algebra II Unit Review
+                </div>
+                <h1 class="hero-heading">
+                    BREACH THE 4-CHAMBER <br>
+                    <span>ALGEBRA II CYBER-VAULT</span>
+                </h1>
+                <p class="hero-desc">
+                    You are sealed inside a high-security mathematical vault. Bypass exponential oscilloscope locks, neutralize extraneous-root laser grids, align inverse reflection mirrors, and crack the final conic blast door before security locks down.
+                </p>
+
+                <div class="chamber-preview-grid">
+                    <div class="chamber-card-mini">
+                        <div class="c-num">CHAMBER 01</div>
+                        <div class="c-name">Exponential & Log Cipher</div>
+                        <div class="c-std">f(x) = a·bˣ + k &amp; Log Equations</div>
+                    </div>
+                    <div class="chamber-card-mini">
+                        <div class="c-num">CHAMBER 02</div>
+                        <div class="c-name">Radical Laser Grid</div>
+                        <div class="c-std">Rational Exponents &amp; Extraneous Roots</div>
+                    </div>
+                    <div class="chamber-card-mini">
+                        <div class="c-num">CHAMBER 03</div>
+                        <div class="c-name">Biometric Inverse Mirror</div>
+                        <div class="c-std">f⁻¹(x) Reflection, Holes &amp; Remainders</div>
+                    </div>
+                    <div class="chamber-card-mini">
+                        <div class="c-num">CHAMBER 04</div>
+                        <div class="c-name">Master Blast Door</div>
+                        <div class="c-std">Sequences, Series &amp; Circle Conics</div>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0.85rem;">
+                    <button class="btn-bronze-primary" onclick="startEscapeMission(false)">
+                        <span>⚡</span> Enter Vault (Timed: 15:00)
+                    </button>
+                    <button class="hud-btn" style="padding: 0.85rem 1.35rem; font-size: 0.85rem;" onclick="startEscapeMission(true)">
+                        <span>🧭</span> Enter in Zen Mode (Untimed)
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== CHAMBER 1: EXPONENTIALS & LOGARITHMS ==================== -->
+        <section id="chamber1Screen" class="vault-chassis hidden">
+            <div class="chamber-header">
+                <div class="chamber-title-block">
+                    <h2>CHAMBER 01 // EXPONENTIAL FREQUENCY &amp; LOG CIPHER</h2>
+                    <p>STANDARDS: HSF-LE.A.4 • HSA-SSE.A.2 • Exponential Growth/Decay &amp; Logarithms</p>
+                </div>
+                <span class="module-badge" id="c1ProgressBadge">0 / 2 Locks Cracked</span>
+            </div>
+
+            <div class="terminal-grid">
+                <!-- Puzzle 1A: Interactive Graph Wavelength Matcher -->
+                <div class="puzzle-module" id="mod1A">
+                    <div class="module-header">
+                        <span class="module-badge">Lock 1A • Oscilloscope Tuner</span>
+                        <span class="status-pill" id="status1A">LOCKED</span>
+                    </div>
+                    <p class="module-prompt">
+                        Tune parameters <strong>a</strong> (initial value), <strong>b</strong> (base), and <strong>k</strong> (vertical shift) in <span style="color:var(--bronze-light); font-family:var(--font-mono);">f(x) = a·bˣ + k</span> until your emerald waveform overlaps the dashed bronze target signal (≥ 98% match).
+                    </p>
+
+                    <div class="canvas-frame">
+                        <canvas id="expCanvas" class="vault-canvas" width="460" height="220"></canvas>
+                    </div>
+
+                    <div class="math-readout" id="expEquationReadout">
+                        Your Wave: f(x) = 1 · (2)ˣ + 0 &nbsp;|&nbsp; Match: 0%
+                    </div>
+
+                    <div class="slider-stack">
+                        <div class="slider-row">
+                            <label for="sliderA">Scale (a):</label>
+                            <input type="range" id="sliderA" min="1" max="4" step="1" value="1" oninput="updateExpWave()">
+                            <span id="valA">1</span>
+                        </div>
+                        <div class="slider-row">
+                            <label for="sliderB">Base (b):</label>
+                            <input type="range" id="sliderB" min="0.5" max="3" step="0.5" value="2" oninput="updateExpWave()">
+                            <span id="valB">2</span>
+                        </div>
+                        <div class="slider-row">
+                            <label for="sliderK">Shift (k):</label>
+                            <input type="range" id="sliderK" min="-3" max="4" step="1" value="0" oninput="updateExpWave()">
+                            <span id="valK">0</span>
+                        </div>
+                    </div>
+
+                    <button id="btnLock1A" class="btn-emerald-action" onclick="verifyLock1A()">
+                        Lock In Frequency Signal
+                    </button>
+                </div>
+
+                <!-- Puzzle 1B: Logarithm Vault Keypad -->
+                <div class="puzzle-module" id="mod1B">
+                    <div class="module-header">
+                        <span class="module-badge">Lock 1B • Logarithm PIN Keypad</span>
+                        <span class="status-pill" id="status1B">LOCKED</span>
+                    </div>
+                    <p class="module-prompt">
+                        Decode the 4-digit security PIN by solving each logarithmic &amp; exponential clue. Click a digit slot below, then enter its value on the keypad:
+                    </p>
+
+                    <div class="clue-list" id="logClueList">
+                        <!-- Populated dynamically -->
+                    </div>
+
+                    <div class="pin-display" id="pinDisplay">
+                        <div class="pin-slot selected" onclick="selectPinSlot(0)">_</div>
+                        <div class="pin-slot" onclick="selectPinSlot(1)">_</div>
+                        <div class="pin-slot" onclick="selectPinSlot(2)">_</div>
+                        <div class="pin-slot" onclick="selectPinSlot(3)">_</div>
+                    </div>
+
+                    <div class="keypad-grid">
+                        <button class="key-btn" onclick="pressKeypad('1')">1</button>
+                        <button class="key-btn" onclick="pressKeypad('2')">2</button>
+                        <button class="key-btn" onclick="pressKeypad('3')">3</button>
+                        <button class="key-btn" onclick="pressKeypad('4')">4</button>
+                        <button class="key-btn" onclick="pressKeypad('5')">5</button>
+                        <button class="key-btn" onclick="pressKeypad('6')">6</button>
+                        <button class="key-btn" onclick="pressKeypad('7')">7</button>
+                        <button class="key-btn" onclick="pressKeypad('8')">8</button>
+                        <button class="key-btn" onclick="pressKeypad('9')">9</button>
+                        <button class="key-btn" onclick="pressKeypad('0')">0</button>
+                    </div>
+
+                    <button id="btnLock1B" class="btn-emerald-action" onclick="verifyLock1B()">
+                        Verify 4-Digit Cipher
+                    </button>
+                </div>
+            </div>
+
+            <div id="hintBox1" class="hint-drawer hidden"></div>
+
+            <div class="chamber-footer">
+                <span style="font-size:0.8rem; color:var(--silver-mid);">Crack both Chamber 01 locks to unseal the hydraulic bulkhead door.</span>
+                <button id="nextChamberBtn1" class="btn-bronze-primary" disabled onclick="advanceChamber(2)">
+                    Open Bulkhead to Chamber 02 →
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== CHAMBER 2: RADICAL LASER GRID ==================== -->
+        <section id="chamber2Screen" class="vault-chassis hidden">
+            <div class="chamber-header">
+                <div class="chamber-title-block">
+                    <h2>CHAMBER 02 // RADICAL LASER GRID &amp; EXTRANEOUS TRAP</h2>
+                    <p>STANDARDS: HSN-RN.A.2 • HSA-REI.A.2 • Rational Exponents, Radicals &amp; Extraneous Roots</p>
+                </div>
+                <span class="module-badge" id="c2ProgressBadge">0 / 2 Locks Cracked</span>
+            </div>
+
+            <div class="terminal-grid">
+                <!-- Puzzle 2A: Power Converter Nodes -->
+                <div class="puzzle-module" id="mod2A">
+                    <div class="module-header">
+                        <span class="module-badge">Lock 2A • Radical Power Converter</span>
+                        <span class="status-pill" id="status2A">LOCKED</span>
+                    </div>
+                    <p class="module-prompt">
+                        Calibrate all three power converter nodes by simplifying rational exponents, variable radicals, and conjugate denominators:
+                    </p>
+
+                    <div class="node-card">
+                        <div class="node-row">
+                            <span style="font-size:0.82rem;"><strong>Node 1:</strong> Evaluate <span style="font-family:var(--font-mono); color:var(--emerald-bright);">27^(2/3)</span></span>
+                            <input type="number" id="inp2A_1" class="vault-input" placeholder="?">
+                        </div>
+                    </div>
+
+                    <div class="node-card">
+                        <div class="node-row">
+                            <span style="font-size:0.82rem;"><strong>Node 2:</strong> Leading coefficient when simplifying <span style="font-family:var(--font-mono); color:var(--emerald-bright);">√(72x⁵y⁴)</span></span>
+                            <input type="number" id="inp2A_2" class="vault-input" placeholder="?">
+                        </div>
+                        <span style="font-size:0.74rem; color:var(--silver-mid);">Form: [Coeff]·x²y²√(2x)</span>
+                    </div>
+
+                    <div class="node-card">
+                        <span style="font-size:0.82rem;"><strong>Node 3:</strong> Rationalize <span style="font-family:var(--font-mono); color:var(--emerald-bright);">6 / (√5 - 2)</span> into <span style="font-family:var(--font-mono); color:var(--bronze-light);">A√5 + B</span></span>
+                        <div class="node-row" style="justify-content: flex-start; gap: 0.85rem;">
+                            <label style="font-family:var(--font-mono); font-size:0.82rem;">A = <input type="number" id="inp2A_3A" class="vault-input" style="width:72px;" placeholder="A"></label>
+                            <label style="font-family:var(--font-mono); font-size:0.82rem;">B = <input type="number" id="inp2A_3B" class="vault-input" style="width:72px;" placeholder="B"></label>
+                        </div>
+                    </div>
+
+                    <button id="btnLock2A" class="btn-emerald-action" onclick="verifyLock2A()">
+                        Engage Power Converters
+                    </button>
+                </div>
+
+                <!-- Puzzle 2B: Extraneous Solution Laser Bypass -->
+                <div class="puzzle-module" id="mod2B">
+                    <div class="module-header">
+                        <span class="module-badge">Lock 2B • Extraneous Laser Bypass</span>
+                        <span class="status-pill" id="status2B">LASERS ACTIVE</span>
+                    </div>
+                    <p class="module-prompt">
+                        Neutralize both laser emitters! <strong>Warning:</strong> Selecting an extraneous root triggers an immediate security integrity strike.
+                    </p>
+
+                    <div class="laser-bar" id="laserBar1"></div>
+                    <div class="node-card">
+                        <div class="node-row">
+                            <span style="font-size:0.82rem;"><strong>Emitter 1:</strong> Solve <span style="font-family:var(--font-mono); color:var(--emerald-bright);">√(2x + 7) - 2 = 3</span></span>
+                            <label style="font-family:var(--font-mono); font-size:0.82rem;">x = <input type="number" id="inp2B_1" class="vault-input" style="width:76px;" placeholder="?"></label>
+                        </div>
+                    </div>
+
+                    <div class="laser-bar" id="laserBar2"></div>
+                    <div class="node-card">
+                        <span style="font-size:0.82rem;"><strong>Emitter 2 (Trap Circuit):</strong> Solve <span style="font-family:var(--font-mono); color:var(--emerald-bright);">√(x + 6) = x</span></span>
+                        <span style="font-size:0.75rem; color:var(--bronze-light);">Activate ONLY the valid solution breaker (reject the extraneous root!):</span>
+                        <div class="breaker-grid">
+                            <button type="button" class="breaker-btn" id="brk_neg2" onclick="selectLaserBreaker(-2)">Breaker A: x = -2</button>
+                            <button type="button" class="breaker-btn" id="brk_pos3" onclick="selectLaserBreaker(3)">Breaker B: x = 3</button>
+                        </div>
+                    </div>
+
+                    <button id="btnLock2B" class="btn-emerald-action" onclick="verifyLock2B()">
+                        Cut Laser Power Grid
+                    </button>
+                </div>
+            </div>
+
+            <div id="hintBox2" class="hint-drawer hidden"></div>
+
+            <div class="chamber-footer">
+                <span style="font-size:0.8rem; color:var(--silver-mid);">Deactivate the radical laser grid to access Chamber 03.</span>
+                <button id="nextChamberBtn2" class="btn-bronze-primary" disabled onclick="advanceChamber(3)">
+                    Proceed to Biometric Mirror →
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== CHAMBER 3: INVERSE BIOMETRIC MIRROR ==================== -->
+        <section id="chamber3Screen" class="vault-chassis hidden">
+            <div class="chamber-header">
+                <div class="chamber-title-block">
+                    <h2>CHAMBER 03 // INVERSE BIOMETRIC MIRROR &amp; RATIONAL SEAL</h2>
+                    <p>STANDARDS: HSF-BF.B.4 • HSF-IF.C.7d • HSA-APR.B.2 • Inverses, Holes &amp; Remainder Theorem</p>
+                </div>
+                <span class="module-badge" id="c3ProgressBadge">0 / 2 Locks Cracked</span>
+            </div>
+
+            <div class="terminal-grid">
+                <!-- Puzzle 3A: Inverse Reflection Plotter & Circuit Builder -->
+                <div class="puzzle-module" id="mod3A">
+                    <div class="module-header">
+                        <span class="module-badge">Lock 3A • Reflection Synthesizer</span>
+                        <span class="status-pill" id="status3A">LOCKED</span>
+                    </div>
+                    <p class="module-prompt">
+                        Inspect <span style="font-family:var(--font-mono); color:var(--bronze-light);">f(x) = 3ˣ + 4</span> reflected across the mirror line <span style="font-family:var(--font-mono);">y = x</span>. Assemble its exact inverse function <span style="font-family:var(--font-mono); color:var(--emerald-bright);">f⁻¹(x)</span> using the circuit selectors:
+                    </p>
+
+                    <div class="canvas-frame">
+                        <canvas id="invCanvas" class="vault-canvas" width="460" height="210"></canvas>
+                    </div>
+
+                    <div class="tile-slots">
+                        <span>f⁻¹(x) =</span>
+                        <select id="invFuncType" class="vault-select" onchange="updateInversePreview()">
+                            <option value="log">log</option>
+                            <option value="exp">3^</option>
+                            <option value="sqrt">√</option>
+                        </select>
+                        <span>base</span>
+                        <select id="invBase" class="vault-select" onchange="updateInversePreview()">
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="10">10</option>
+                        </select>
+                        <span>( x</span>
+                        <select id="invSign" class="vault-select" onchange="updateInversePreview()">
+                            <option value="+">+</option>
+                            <option value="-">-</option>
+                        </select>
+                        <select id="invShift" class="vault-select" onchange="updateInversePreview()">
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="1">1</option>
+                        </select>
+                        <span>)</span>
+                    </div>
+
+                    <button id="btnLock3A" class="btn-emerald-action" onclick="verifyLock3A()">
+                        Synthesize Inverse Mirror
+                    </button>
+                </div>
+
+                <!-- Puzzle 3B: Rational & Polynomial Override -->
+                <div class="puzzle-module" id="mod3B">
+                    <div class="module-header">
+                        <span class="module-badge">Lock 3B • Rational &amp; Remainder Override</span>
+                        <span class="status-pill" id="status3B">LOCKED</span>
+                    </div>
+                    <p class="module-prompt">
+                        Bypass the dual biometric override circuits using removable discontinuity limits and the Polynomial Remainder Theorem:
+                    </p>
+
+                    <div class="node-card">
+                        <span style="font-size:0.83rem;"><strong>Circuit 1 (Removable Hole):</strong> Find the <strong>y-coordinate</strong> of the hole in:</span>
+                        <div class="math-readout" style="font-size:0.95rem;">f(x) = (x² - 25) / (x - 5)</div>
+                        <div class="node-row">
+                            <span style="font-size:0.76rem; color:var(--silver-mid);">Simplify first, then evaluate at x = 5</span>
+                            <label style="font-family:var(--font-mono); font-size:0.84rem;">y = <input type="number" id="inp3B_1" class="vault-input" style="width:82px;" placeholder="?"></label>
+                        </div>
+                    </div>
+
+                    <div class="node-card">
+                        <span style="font-size:0.83rem;"><strong>Circuit 2 (Remainder Theorem):</strong> Find the remainder when <span style="font-family:var(--font-mono); color:var(--emerald-bright);">P(x)</span> is divided by <span style="font-family:var(--font-mono); color:var(--bronze-light);">(x - 2)</span>:</span>
+                        <div class="math-readout" style="font-size:0.95rem;">P(x) = 2x³ - 5x² + 3x - 7</div>
+                        <div class="node-row">
+                            <span style="font-size:0.76rem; color:var(--silver-mid);">Evaluate P(2)</span>
+                            <label style="font-family:var(--font-mono); font-size:0.84rem;">R = <input type="number" id="inp3B_2" class="vault-input" style="width:82px;" placeholder="?"></label>
+                        </div>
+                    </div>
+
+                    <button id="btnLock3B" class="btn-emerald-action" onclick="verifyLock3B()">
+                        Execute Biometric Override
+                    </button>
+                </div>
+            </div>
+
+            <div id="hintBox3" class="hint-drawer hidden"></div>
+
+            <div class="chamber-footer">
+                <span style="font-size:0.8rem; color:var(--silver-mid);">Complete both biometric seals to reach the Final Master Blast Door.</span>
+                <button id="nextChamberBtn3" class="btn-bronze-primary" disabled onclick="advanceChamber(4)">
+                    Enter Final Blast Door Chamber →
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== CHAMBER 4: MASTER SEQUENCE & CONIC BLAST DOOR ==================== -->
+        <section id="chamber4Screen" class="vault-chassis hidden">
+            <div class="chamber-header">
+                <div class="chamber-title-block">
+                    <h2>CHAMBER 04 // THE MASTER SEQUENCE &amp; CONIC BLAST DOOR</h2>
+                    <p>STANDARDS: HSF-BF.A.2 • HSA-SSE.B.4 • HSG-GPE.A.1 • Sequences, Series &amp; Circles</p>
+                </div>
+                <span class="module-badge" id="c4ProgressBadge">0 / 2 Locks Cracked</span>
+            </div>
+
+            <div class="terminal-grid">
+                <!-- Puzzle 4A: Sequence & Series Tumbler Lock -->
+                <div class="puzzle-module" id="mod4A">
+                    <div class="module-header">
+                        <span class="module-badge">Lock 4A • Mechanical Tumbler Rings</span>
+                        <span class="status-pill" id="status4A">LOCKED</span>
+                    </div>
+                    <p class="module-prompt">
+                        Align the three heavy bronze tumbler rings to their exact numerical values:
+                    </p>
+
+                    <div class="tumbler-row">
+                        <div>
+                            <div style="font-size:0.82rem; font-weight:700; color:var(--bronze-light);">Ring 1 • Arithmetic Sequence</div>
+                            <div style="font-size:0.78rem; color:var(--silver-light);">Find the <strong>12th term (a₁₂)</strong> of: <span style="font-family:var(--font-mono); color:var(--emerald-bright);">7, 11, 15, 19, ...</span></div>
+                        </div>
+                        <div class="tumbler-dial">
+                            <button type="button" class="dial-step-btn" onclick="stepTumbler(1, -1)">-</button>
+                            <input type="number" id="tumbler1" class="vault-input" style="width:64px; border:none;" value="45">
+                            <button type="button" class="dial-step-btn" onclick="stepTumbler(1, 1)">+</button>
+                        </div>
+                    </div>
+
+                    <div class="tumbler-row">
+                        <div>
+                            <div style="font-size:0.82rem; font-weight:700; color:var(--bronze-light);">Ring 2 • Infinite Geometric Series</div>
+                            <div style="font-size:0.78rem; color:var(--silver-light);">Find the sum <strong>S</strong> of: <span style="font-family:var(--font-mono); color:var(--emerald-bright);">18 + 6 + 2 + 2/3 + ...</span></div>
+                        </div>
+                        <div class="tumbler-dial">
+                            <button type="button" class="dial-step-btn" onclick="stepTumbler(2, -1)">-</button>
+                            <input type="number" id="tumbler2" class="vault-input" style="width:64px; border:none;" value="24">
+                            <button type="button" class="dial-step-btn" onclick="stepTumbler(2, 1)">+</button>
+                        </div>
+                    </div>
+
+                    <div class="tumbler-row">
+                        <div>
+                            <div style="font-size:0.82rem; font-weight:700; color:var(--bronze-light);">Ring 3 • Conic Circle Radius</div>
+                            <div style="font-size:0.78rem; color:var(--silver-light);">Find radius <strong>r</strong> of: <span style="font-family:var(--font-mono); color:var(--emerald-bright);">(x + 3)² + (y - 5)² = 49</span></div>
+                        </div>
+                        <div class="tumbler-dial">
+                            <button type="button" class="dial-step-btn" onclick="stepTumbler(3, -1)">-</button>
+                            <input type="number" id="tumbler3" class="vault-input" style="width:64px; border:none;" value="5">
+                            <button type="button" class="dial-step-btn" onclick="stepTumbler(3, 1)">+</button>
+                        </div>
+                    </div>
+
+                    <button id="btnLock4A" class="btn-emerald-action" onclick="verifyLock4A()">
+                        Engage Tumbler Rings
+                    </button>
+                </div>
+
+                <!-- Puzzle 4B: Conic Radar Alignment -->
+                <div class="puzzle-module" id="mod4B">
+                    <div class="module-header">
+                        <span class="module-badge">Lock 4B • Conic Radar Alignment</span>
+                        <span class="status-pill" id="status4B">LOCKED</span>
+                    </div>
+                    <p class="module-prompt">
+                        Align the emerald locking ring to match the blast door's circle equation: <span style="font-family:var(--font-mono); color:var(--bronze-light);">(x + 3)² + (y - 5)² = 49</span>
+                    </p>
+
+                    <div class="canvas-frame">
+                        <canvas id="conicCanvas" class="vault-canvas" width="460" height="215"></canvas>
+                    </div>
+
+                    <div class="math-readout" id="conicReadout">
+                        Ring: Center (0, 0) • Radius r = 4
+                    </div>
+
+                    <div class="slider-stack">
+                        <div class="slider-row">
+                            <label for="sliderH">Center h:</label>
+                            <input type="range" id="sliderH" min="-7" max="7" step="1" value="0" oninput="updateConicRadar()">
+                            <span id="valH">0</span>
+                        </div>
+                        <div class="slider-row">
+                            <label for="sliderKConic">Center k:</label>
+                            <input type="range" id="sliderKConic" min="-7" max="7" step="1" value="0" oninput="updateConicRadar()">
+                            <span id="valKConic">0</span>
+                        </div>
+                        <div class="slider-row">
+                            <label for="sliderR">Radius r:</label>
+                            <input type="range" id="sliderR" min="2" max="9" step="1" value="4" oninput="updateConicRadar()">
+                            <span id="valR">4</span>
+                        </div>
+                    </div>
+
+                    <button id="btnLock4B" class="btn-emerald-action" onclick="verifyLock4B()">
+                        Lock Conic Seal
+                    </button>
+                </div>
+            </div>
+
+            <div id="hintBox4" class="hint-drawer hidden"></div>
+
+            <div class="chamber-footer">
+                <span style="font-size:0.8rem; color:var(--silver-mid);">Both master locks disengaged? Pull the hydraulic release lever to escape!</span>
+                <button id="escapeVaultBtn" class="btn-bronze-primary" disabled onclick="completeEscapeMission()">
+                    🔓 PULL HYDRAULIC LEVER &amp; ESCAPE VAULT
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 5: VICTORY & DEBRIEF REPORT ==================== -->
+        <section id="debriefScreen" class="vault-chassis hidden">
+            <div style="text-align: center; max-width: 780px; margin: 0 auto;">
+                <div class="classification-tag" id="debriefStatusBadge">
+                    <span>🏆</span> VAULT BREACH SUCCESSFUL
+                </div>
+                <h2 class="hero-heading" id="debriefHeading">
+                    ESCAPED THE <span>ALGEBRA II CYBER-VAULT</span>
+                </h2>
+                <p class="hero-desc" id="debriefSubtitle">
+                    Precision engineering confirmed. All four mathematical vault chambers have been bypassed.
+                </p>
+
+                <div class="debrief-kpis">
+                    <div class="kpi-box">
+                        <div class="k-title">Escape Time</div>
+                        <div class="k-val" id="repTime">04:12</div>
+                    </div>
+                    <div class="kpi-box">
+                        <div class="k-title">Security Rating</div>
+                        <div class="k-val" id="repRating">S-RANK</div>
+                    </div>
+                    <div class="kpi-box">
+                        <div class="k-title">Integrity Left</div>
+                        <div class="k-val" id="repIntegrity">5 / 5</div>
+                    </div>
+                    <div class="kpi-box">
+                        <div class="k-title">Hints Used</div>
+                        <div class="k-val" id="repHintsUsed">0</div>
+                    </div>
+                </div>
+
+                <div class="mastery-table">
+                    <div style="font-family:var(--font-mono); font-size:0.78rem; font-weight:700; color:var(--bronze-light); letter-spacing:0.08em; text-transform:uppercase;">
+                        Algebra II Standards Mastery Breakdown
+                    </div>
+                    <div class="mastery-row">
+                        <span><strong>Standard 01:</strong> Logarithms &amp; Exponential Functions</span>
+                        <span style="font-family:var(--font-mono); color:var(--emerald-bright); font-weight:700;">VERIFIED ✓</span>
+                    </div>
+                    <div class="mastery-row">
+                        <span><strong>Standard 02:</strong> Radicals, Rational Exponents &amp; Extraneous Roots</span>
+                        <span style="font-family:var(--font-mono); color:var(--emerald-bright); font-weight:700;">VERIFIED ✓</span>
+                    </div>
+                    <div class="mastery-row">
+                        <span><strong>Standard 03:</strong> Inverse Functions, Rational Holes &amp; Remainder Theorem</span>
+                        <span style="font-family:var(--font-mono); color:var(--emerald-bright); font-weight:700;">VERIFIED ✓</span>
+                    </div>
+                    <div class="mastery-row">
+                        <span><strong>Standard 04:</strong> Arithmetic Sequences, Geometric Series &amp; Conic Circles</span>
+                        <span style="font-family:var(--font-mono); color:var(--emerald-bright); font-weight:700;">VERIFIED ✓</span>
+                    </div>
+                </div>
+
+                <button class="btn-bronze-primary" onclick="restartWithShuffledValues()">
+                    <span>🔄</span> Play Again (Shuffle Target Parameters)
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Custom Toast Notification -->
+    <div id="toastAlert" class="toast-alert"></div>
+
+    <script>
+        /* =========================================================================
+           1. WEB AUDIO API SYNTHESIZER (ZERO EXTERNAL SOUND FILES)
+           ========================================================================= */
+        const SoundEngine = {
+            ctx: null,
+            enabled: true,
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            },
+
+            play(type) {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                if (type === 'click') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(280, now + 0.06);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                    osc.start(now);
+                    osc.stop(now + 0.06);
+                } else if (type === 'tumbler') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(190, now);
+                    osc.frequency.exponentialRampToValueAtTime(420, now + 0.11);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+                    osc.start(now);
+                    osc.stop(now + 0.12);
+                } else if (type === 'success') {
+                    [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+                        const o = this.ctx.createOscillator();
+                        const g = this.ctx.createGain();
+                        o.type = 'triangle';
+                        o.connect(g);
+                        g.connect(this.ctx.destination);
+                        o.frequency.setValueAtTime(freq, now + idx * 0.07);
+                        g.gain.setValueAtTime(0.14, now + idx * 0.07);
+                        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.25);
+                        o.start(now + idx * 0.07);
+                        o.stop(now + idx * 0.07 + 0.25);
+                    });
+                } else if (type === 'alarm') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(145, now);
+                    osc.frequency.linearRampToValueAtTime(110, now + 0.32);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+                    osc.start(now);
+                    osc.stop(now + 0.34);
+                } else if (type === 'door') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(95, now);
+                    osc.frequency.linearRampToValueAtTime(55, now + 0.55);
+                    gain.gain.setValueAtTime(0.16, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+                    osc.start(now);
+                    osc.stop(now + 0.58);
+                }
+            }
+        };
+
+        function toggleAudio() {
+            SoundEngine.enabled = !SoundEngine.enabled;
+            const btn = document.getElementById('audioToggleBtn');
+            btn.innerHTML = SoundEngine.enabled ? '<span>🔊</span> SFX On' : '<span>🔇</span> SFX Off';
+            if (SoundEngine.enabled) SoundEngine.play('click');
+        }
+
+        /* =========================================================================
+           2. GAME STATE & DYNAMIC SCENARIO PARAMETERS
+           ========================================================================= */
+        const GAME = {
+            currentChamber: 0,
+            zenMode: false,
+            secondsRemaining: 900, // 15 minutes
+            elapsedSeconds: 0,
+            timerInterval: null,
+            integrity: 5,
+            maxIntegrity: 5,
+            hintsLeft: 4,
+            hintsUsed: 0,
+            hintTierShown: { 1: 0, 2: 0, 3: 0, 4: 0 },
+
+            // Lock completion state
+            locks: {
+                '1A': false, '1B': false,
+                '2A': false, '2B': false,
+                '3A': false, '3B': false,
+                '4A': false, '4B': false
+            },
+
+            // Dynamic parameters (can shuffle on Play Again!)
+            targetExp: { a: 2, b: 2, k: -1 },
+            pinDigits: ['', '', '', ''],
+            selectedPinIdx: 0,
+            targetPin: ['5', '2', '8', '2'],
+            selectedBreaker: null,
+            targetCircle: { h: -3, k: 5, r: 7 }
+        };
+
+        const LOG_CLUES = [
+            { label: 'Digit 1: Evaluate log₂(32)', ans: '5' },
+            { label: 'Digit 2: Solve 5^(2x - 1) = 125', ans: '2' },
+            { label: 'Digit 3: Solve log₄(x) + log₄(x - 6) = 2 (x > 6)', ans: '8' },
+            { label: 'Digit 4: Constant term in log₃(9x⁴ / y²)', ans: '2' }
+        ];
+
+        const CHAMBER_HINTS = {
+            1: [
+                'Lock 1A Hint: Match the y-intercept at x = 0 (since f(0) = a + k) and horizontal asymptote y = k first, then adjust base b.',
+                'Lock 1B Hint: 2⁵ = 32 → Digit 1 is 5. 5³ = 125 → 2x - 1 = 3 → x = 2. For Digit 3, x(x - 6) = 4² = 16 → x = 8. For Digit 4, log₃(9) = 2.'
+            ],
+            2: [
+                'Lock 2A Hint: 27^(2/3) = (∛27)² = 9. √72 = √(36·2) = 6√2. Multiply 6/(√5 - 2) by (√5 + 2)/(√5 + 2) = 6√5 + 12.',
+                'Lock 2B Hint: √(2x + 7) = 5 → 2x + 7 = 25 → x = 9. For √(x + 6) = x, x = -2 fails because √4 = +2 ≠ -2, so x = 3 is the only valid breaker!'
+            ],
+            3: [
+                'Lock 3A Hint: Swap x and y in y = 3ˣ + 4 → x = 3ʸ + 4 → x - 4 = 3ʸ → y = log₃(x - 4).',
+                'Lock 3B Hint: (x² - 25)/(x - 5) simplifies to x + 5; at x = 5, y = 10. For Remainder Theorem, evaluate P(2) = 2(8) - 5(4) + 3(2) - 7 = -5.'
+            ],
+            4: [
+                'Lock 4A Hint: a₁₂ = 7 + (12 - 1)(4) = 51. Infinite sum S = 18 / (1 - 1/3) = 27. Circle r² = 49 → r = 7.',
+                'Lock 4B Hint: Standard circle form (x - h)² + (y - k)² = r² matches (x + 3)² + (y - 5)² = 49 when h = -3, k = 5, and r = 7.'
+            ]
+        };
+
+        /* =========================================================================
+           3. MISSION LIFECYCLE, TIMER & HUD UPDATES
+           ========================================================================= */
+        function startEscapeMission(isZen) {
+            SoundEngine.play('tumbler');
+            GAME.zenMode = isZen;
+            GAME.currentChamber = 1;
+            GAME.secondsRemaining = 900;
+            GAME.elapsedSeconds = 0;
+            GAME.integrity = 5;
+            GAME.hintsLeft = 4;
+            GAME.hintsUsed = 0;
+            GAME.hintTierShown = { 1: 0, 2: 0, 3: 0, 4: 0 };
+            GAME.selectedBreaker = null;
+            GAME.pinDigits = ['', '', '', ''];
+            GAME.selectedPinIdx = 0;
+
+            Object.keys(GAME.locks).forEach(k => GAME.locks[k] = false);
+
+            updateZenButtonUI();
+            renderLogClues();
+            renderPinSlots();
+            updateIntegrityUI();
+            updateHUD();
+
+            if (GAME.timerInterval) clearInterval(GAME.timerInterval);
+            GAME.timerInterval = setInterval(tickTimer, 1000);
+
+            transitionToScreen('chamber1Screen', 'CHAMBER 01');
+            setTimeout(() => {
+                updateExpWave();
+            }, 100);
+        }
+
+        function tickTimer() {
+            if (GAME.currentChamber === 0 || GAME.currentChamber === 5) return;
+            GAME.elapsedSeconds++;
+            if (!GAME.zenMode) {
+                GAME.secondsRemaining = Math.max(0, GAME.secondsRemaining - 1);
+                if (GAME.secondsRemaining === 0) {
+                    clearInterval(GAME.timerInterval);
+                    showToast('⏰ SECURITY LOCKDOWN! Switching to Zen Overtime so you can finish.', true);
+                    GAME.zenMode = true;
+                    updateZenButtonUI();
+                }
+            }
+            updateHUD();
+        }
+
+        function toggleZenMode() {
+            SoundEngine.play('click');
+            GAME.zenMode = !GAME.zenMode;
+            updateZenButtonUI();
+            updateHUD();
+            showToast(GAME.zenMode ? '🧭 Zen Mode Enabled (Untimed)' : '⏱️ Countdown Timer Resumed');
+        }
+
+        function updateZenButtonUI() {
+            const btn = document.getElementById('zenToggleBtn');
+            const lbl = document.getElementById('timerModeLabel');
+            btn.textContent = GAME.zenMode ? 'Zen On' : 'Zen Off';
+            lbl.textContent = GAME.zenMode ? 'Elapsed' : 'Timer';
+        }
+
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60).toString().padStart(2, '0');
+            const s = (sec % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function updateHUD() {
+            const timeVal = GAME.zenMode ? GAME.elapsedSeconds : GAME.secondsRemaining;
+            const timerEl = document.getElementById('hudTimer');
+            timerEl.textContent = formatTime(timeVal);
+            timerEl.style.color = (!GAME.zenMode && GAME.secondsRemaining <= 60) ? 'var(--laser-red)' : 'var(--silver-light)';
+
+            document.getElementById('hudHints').textContent = GAME.hintsLeft;
+
+            // Update Chamber Pips
+            for (let i = 1; i <= 4; i++) {
+                const pip = document.getElementById(`pip${i}`);
+                pip.classList.remove('active', 'unlocked');
+                if (i < GAME.currentChamber || GAME.currentChamber === 5) {
+                    pip.classList.add('unlocked');
+                } else if (i === GAME.currentChamber) {
+                    pip.classList.add('active');
+                }
+            }
+        }
+
+        function updateIntegrityUI() {
+            const cells = document.querySelectorAll('#integrityPips .integrity-cell');
+            cells.forEach((cell, idx) => {
+                cell.classList.toggle('lost', idx >= GAME.integrity);
+            });
+        }
+
+        function penalizeIntegrity(reasonMsg) {
+            SoundEngine.play('alarm');
+            if (GAME.integrity > 1) {
+                GAME.integrity--;
+            }
+            updateIntegrityUI();
+            showToast(`⚠️ SECURITY ALERT: ${reasonMsg}`, true);
+
+            const activeSec = document.querySelector('section.vault-chassis:not(.hidden)');
+            if (activeSec) {
+                activeSec.classList.add('shake');
+                setTimeout(() => activeSec.classList.remove('shake'), 420);
+            }
+        }
+
+        function requestChamberHint() {
+            if (GAME.currentChamber < 1 || GAME.currentChamber > 4) {
+                showToast('Enter a vault chamber first to use tactical hints.');
+                return;
+            }
+            const c = GAME.currentChamber;
+            const tier = GAME.hintTierShown[c];
+            if (tier >= 2) {
+                showToast('All hints for this chamber are already displayed below!');
+                return;
+            }
+            if (GAME.hintsLeft <= 0) {
+                showToast('No tactical hints remaining!', true);
+                return;
+            }
+
+            SoundEngine.play('click');
+            GAME.hintsLeft--;
+            GAME.hintsUsed++;
+            GAME.hintTierShown[c]++;
+            updateHUD();
+
+            const box = document.getElementById(`hintBox${c}`);
+            const hintsToShow = CHAMBER_HINTS[c].slice(0, GAME.hintTierShown[c]);
+            box.innerHTML = hintsToShow.map(h => `<div>💡 ${h}</div>`).join('');
+            box.classList.remove('hidden');
+        }
+
+        function transitionToScreen(screenId, doorLabel) {
+            const overlay = document.getElementById('blastDoorOverlay');
+            overlay.querySelector('.door-left .door-seal-text').textContent = doorLabel;
+            overlay.classList.add('closed');
+            SoundEngine.play('door');
+
+            setTimeout(() => {
+                ['introScreen', 'chamber1Screen', 'chamber2Screen', 'chamber3Screen', 'chamber4Screen', 'debriefScreen'].forEach(id => {
+                    document.getElementById(id).classList.add('hidden');
+                });
+                document.getElementById(screenId).classList.remove('hidden');
+                updateHUD();
+            }, 420);
+
+            setTimeout(() => {
+                overlay.classList.remove('closed');
+            }, 680);
+        }
+
+        function advanceChamber(nextNum) {
+            GAME.currentChamber = nextNum;
+            transitionToScreen(`chamber${nextNum}Screen`, `CHAMBER 0${nextNum}`);
+            setTimeout(() => {
+                if (nextNum === 3) drawInverseCanvas();
+                if (nextNum === 4) updateConicRadar();
+            }, 480);
+        }
+
+        /* =========================================================================
+           4. CHAMBER 1 LOGIC: EXPONENTIAL WAVEFORM & LOG KEYPAD
+           ========================================================================= */
+        function updateExpWave() {
+            const a = parseFloat(document.getElementById('sliderA').value);
+            const b = parseFloat(document.getElementById('sliderB').value);
+            const k = parseFloat(document.getElementById('sliderK').value);
+
+            document.getElementById('valA').textContent = a;
+            document.getElementById('valB').textContent = b;
+            document.getElementById('valK').textContent = k;
+
+            const t = GAME.targetExp;
+            // Compute overlap accuracy across x in [-2, 2]
+            let totalErr = 0;
+            const samples = [-2, -1, 0, 1, 1.5, 2];
+            samples.forEach(x => {
+                const yUser = a * Math.pow(b, x) + k;
+                const yTarg = t.a * Math.pow(t.b, x) + t.k;
+                totalErr += Math.abs(yUser - yTarg);
+            });
+            const matchPct = Math.max(0, Math.min(100, Math.round(100 - totalErr * 8)));
+
+            const kStr = k >= 0 ? `+ ${k}` : `- ${Math.abs(k)}`;
+            document.getElementById('expEquationReadout').textContent =
+                `Your Wave: f(x) = ${a} · (${b})ˣ ${kStr}  |  Signal Match: ${matchPct}%`;
+
+            drawExpOscilloscope(a, b, k, t.a, t.b, t.k);
+            return matchPct;
+        }
+
+        function drawExpOscilloscope(a, b, k, ta, tb, tk) {
+            const canvas = document.getElementById('expCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // Grid lines
+            ctx.strokeStyle = 'rgba(52, 211, 153, 0.12)';
+            ctx.lineWidth = 1;
+            const xMin = -3, xMax = 3, yMin = -4, yMax = 10;
+            const toPxX = x => ((x - xMin) / (xMax - xMin)) * w;
+            const toPxY = y => h - ((y - yMin) / (yMax - yMin)) * h;
+
+            for (let gx = Math.ceil(xMin); gx <= xMax; gx++) {
+                ctx.beginPath();
+                ctx.moveTo(toPxX(gx), 0);
+                ctx.lineTo(toPxX(gx), h);
+                ctx.stroke();
+            }
+            for (let gy = Math.ceil(yMin); gy <= yMax; gy += 2) {
+                ctx.beginPath();
+                ctx.moveTo(0, toPxY(gy));
+                ctx.lineTo(w, toPxY(gy));
+                ctx.stroke();
+            }
+
+            // Main Axes
+            ctx.strokeStyle = 'rgba(226, 232, 240, 0.35)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(0, toPxY(0));
+            ctx.lineTo(w, toPxY(0));
+            ctx.moveTo(toPxX(0), 0);
+            ctx.lineTo(toPxX(0), h);
+            ctx.stroke();
+
+            // Target Signal (Dashed Bronze)
+            ctx.save();
+            ctx.setLineDash([7, 5]);
+            ctx.strokeStyle = '#e0b370';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            for (let px = 0; px <= w; px += 3) {
+                const x = xMin + (px / w) * (xMax - xMin);
+                const y = ta * Math.pow(tb, x) + tk;
+                const py = toPxY(y);
+                if (px === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+            ctx.restore();
+
+            // Player Signal (Solid Emerald)
+            ctx.strokeStyle = '#34d399';
+            ctx.lineWidth = 2.8;
+            ctx.beginPath();
+            for (let px = 0; px <= w; px += 3) {
+                const x = xMin + (px / w) * (xMax - xMin);
+                const y = a * Math.pow(b, x) + k;
+                const py = toPxY(y);
+                if (px === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+
+            // Legend
+            ctx.font = 'bold 11px monospace';
+            ctx.fillStyle = '#e0b370';
+            ctx.fillText('--- TARGET SIGNAL', 12, 18);
+            ctx.fillStyle = '#34d399';
+            ctx.fillText('─── YOUR WAVEFORM', 12, 34);
+        }
+
+        function verifyLock1A() {
+            if (GAME.locks['1A']) return;
+            const matchPct = updateExpWave();
+            if (matchPct >= 98) {
+                markLockSolved('1A', 'mod1A', 'status1A', 'btnLock1A');
+                updateChamber1Status();
+            } else {
+                penalizeIntegrity(`Waveform match is only ${matchPct}%. Align the emerald curve with the dashed bronze target!`);
+            }
+        }
+
+        // Puzzle 1B: Log Keypad
+        function renderLogClues() {
+            const list = document.getElementById('logClueList');
+            list.innerHTML = LOG_CLUES.map((c, idx) => `
+                <div class="clue-item ${idx === GAME.selectedPinIdx ? 'active-digit' : ''}" onclick="selectPinSlot(${idx})">
+                    <span style="font-family:var(--font-mono);">${c.label}</span>
+                    <span style="font-family:var(--font-mono); color:var(--bronze-light); font-weight:700;">
+                        [${GAME.pinDigits[idx] || '?'}]
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        function selectPinSlot(idx) {
+            if (GAME.locks['1B']) return;
+            SoundEngine.play('click');
+            GAME.selectedPinIdx = idx;
+            renderPinSlots();
+            renderLogClues();
+        }
+
+        function pressKeypad(digit) {
+            if (GAME.locks['1B']) return;
+            SoundEngine.play('click');
+            GAME.pinDigits[GAME.selectedPinIdx] = digit;
+            if (GAME.selectedPinIdx < 3) {
+                GAME.selectedPinIdx++;
+            }
+            renderPinSlots();
+            renderLogClues();
+        }
+
+        function renderPinSlots() {
+            const slots = document.querySelectorAll('#pinDisplay .pin-slot');
+            slots.forEach((slot, idx) => {
+                slot.textContent = GAME.pinDigits[idx] || '_';
+                slot.classList.toggle('selected', idx === GAME.selectedPinIdx && !GAME.locks['1B']);
+                slot.classList.toggle('verified', GAME.locks['1B']);
+            });
+        }
+
+        function verifyLock1B() {
+            if (GAME.locks['1B']) return;
+            const entered = GAME.pinDigits.join('');
+            const target = GAME.targetPin.join('');
+            if (entered.length < 4) {
+                showToast('Enter all 4 PIN digits on the keypad first!', true);
+                return;
+            }
+            if (entered === target) {
+                markLockSolved('1B', 'mod1B', 'status1B', 'btnLock1B');
+                renderPinSlots();
+                updateChamber1Status();
+            } else {
+                penalizeIntegrity('Incorrect Logarithm PIN! Re-check extraneous domain restrictions and log expansion.');
+            }
+        }
+
+        function updateChamber1Status() {
+            const count = (GAME.locks['1A'] ? 1 : 0) + (GAME.locks['1B'] ? 1 : 0);
+            document.getElementById('c1ProgressBadge').textContent = `${count} / 2 Locks Cracked`;
+            if (count === 2) {
+                document.getElementById('nextChamberBtn1').disabled = false;
+                showToast('🔓 CHAMBER 01 UNSEALED! Bulkhead door ready.');
+            }
+        }
+
+        /* =========================================================================
+           5. CHAMBER 2 LOGIC: RADICAL POWER CONVERTER & EXTRANEOUS LASER TRAP
+           ========================================================================= */
+        function verifyLock2A() {
+            if (GAME.locks['2A']) return;
+            const v1 = parseFloat(document.getElementById('inp2A_1').value);
+            const v2 = parseFloat(document.getElementById('inp2A_2').value);
+            const v3A = parseFloat(document.getElementById('inp2A_3A').value);
+            const v3B = parseFloat(document.getElementById('inp2A_3B').value);
+
+            if (v1 === 9 && v2 === 6 && v3A === 6 && v3B === 12) {
+                markLockSolved('2A', 'mod2A', 'status2A', 'btnLock2A');
+                updateChamber2Status();
+            } else {
+                penalizeIntegrity('Power Converter mismatch! Verify 27^(2/3), √72 = 6√2, and conjugate rationalization.');
+            }
+        }
+
+        function selectLaserBreaker(val) {
+            if (GAME.locks['2B']) return;
+            SoundEngine.play('click');
+            GAME.selectedBreaker = val;
+            document.getElementById('brk_neg2').classList.toggle('selected', val === -2);
+            document.getElementById('brk_pos3').classList.toggle('selected', val === 3);
+        }
+
+        function verifyLock2B() {
+            if (GAME.locks['2B']) return;
+            const em1 = parseFloat(document.getElementById('inp2B_1').value);
+
+            if (GAME.selectedBreaker === -2) {
+                document.getElementById('brk_neg2').classList.add('rejected');
+                penalizeIntegrity('EXTRANEOUS ROOT TRAP! x = -2 fails √(-2 + 6) = -2 (since 2 ≠ -2).');
+                return;
+            }
+
+            if (em1 === 9 && GAME.selectedBreaker === 3) {
+                document.getElementById('laserBar1').classList.add('neutralized');
+                document.getElementById('laserBar2').classList.add('neutralized');
+                markLockSolved('2B', 'mod2B', 'status2B', 'btnLock2B');
+                document.getElementById('status2B').textContent = 'NEUTRALIZED';
+                updateChamber2Status();
+            } else {
+                penalizeIntegrity('Laser Grid still active! Check Emitter 1 (x = 9) and select Breaker B (x = 3).');
+            }
+        }
+
+        function updateChamber2Status() {
+            const count = (GAME.locks['2A'] ? 1 : 0) + (GAME.locks['2B'] ? 1 : 0);
+            document.getElementById('c2ProgressBadge').textContent = `${count} / 2 Locks Cracked`;
+            if (count === 2) {
+                document.getElementById('nextChamberBtn2').disabled = false;
+                showToast('🔓 CHAMBER 02 LASER GRID OFFLINE!');
+            }
+        }
+
+        /* =========================================================================
+           6. CHAMBER 3 LOGIC: INVERSE REFLECTION MIRROR & RATIONAL OVERRIDE
+           ========================================================================= */
+        function drawInverseCanvas() {
+            const canvas = document.getElementById('invCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            const minV = -2, maxV = 12;
+            const toX = x => ((x - minV) / (maxV - minV)) * w;
+            const toY = y => h - ((y - minV) / (maxV - minV)) * h;
+
+            // Grid
+            ctx.strokeStyle = 'rgba(52, 211, 153, 0.1)';
+            ctx.lineWidth = 1;
+            for (let g = minV; g <= maxV; g += 2) {
+                ctx.beginPath(); ctx.moveTo(toX(g), 0); ctx.lineTo(toX(g), h); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(0, toY(g)); ctx.lineTo(w, toY(g)); ctx.stroke();
+            }
+
+            // Mirror line y = x (Silver dashed)
+            ctx.save();
+            ctx.setLineDash([5, 5]);
+            ctx.strokeStyle = 'rgba(226, 232, 240, 0.45)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(toX(minV), toY(minV));
+            ctx.lineTo(toX(maxV), toY(maxV));
+            ctx.stroke();
+            ctx.restore();
+
+            // Original f(x) = 3^x + 4 (Bronze)
+            ctx.strokeStyle = '#e0b370';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            for (let x = -2; x <= 2.1; x += 0.05) {
+                const y = Math.pow(3, x) + 4;
+                if (x === -2) ctx.moveTo(toX(x), toY(y));
+                else ctx.lineTo(toX(x), toY(y));
+            }
+            ctx.stroke();
+
+            // Inverse f^-1(x) = log_3(x - 4) (Emerald)
+            ctx.strokeStyle = '#34d399';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            for (let x = 4.11; x <= 12; x += 0.08) {
+                const y = Math.log(x - 4) / Math.log(3);
+                if (x <= 4.15) ctx.moveTo(toX(x), toY(y));
+                else ctx.lineTo(toX(x), toY(y));
+            }
+            ctx.stroke();
+
+            // Vertical Asymptote x = 4
+            ctx.save();
+            ctx.setLineDash([3, 4]);
+            ctx.strokeStyle = 'rgba(52, 211, 153, 0.5)';
+            ctx.beginPath();
+            ctx.moveTo(toX(4), 0);
+            ctx.lineTo(toX(4), h);
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.font = 'bold 11px monospace';
+            ctx.fillStyle = '#e0b370';
+            ctx.fillText('f(x) = 3ˣ + 4', 12, 18);
+            ctx.fillStyle = '#34d399';
+            ctx.fillText('f⁻¹(x) (Reflected across y = x)', 12, 34);
+        }
+
+        function updateInversePreview() {
+            SoundEngine.play('click');
+        }
+
+        function verifyLock3A() {
+            if (GAME.locks['3A']) return;
+            const fn = document.getElementById('invFuncType').value;
+            const base = document.getElementById('invBase').value;
+            const sign = document.getElementById('invSign').value;
+            const shift = document.getElementById('invShift').value;
+
+            if (fn === 'log' && base === '3' && sign === '-' && shift === '4') {
+                markLockSolved('3A', 'mod3A', 'status3A', 'btnLock3A');
+                updateChamber3Status();
+            } else {
+                penalizeIntegrity('Inverse reflection mismatch! Swap x and y in y = 3ˣ + 4 and solve for y.');
+            }
+        }
+
+        function verifyLock3B() {
+            if (GAME.locks['3B']) return;
+            const holeY = parseFloat(document.getElementById('inp3B_1').value);
+            const rem = parseFloat(document.getElementById('inp3B_2').value);
+
+            if (holeY === 10 && rem === -5) {
+                markLockSolved('3B', 'mod3B', 'status3B', 'btnLock3B');
+                updateChamber3Status();
+            } else {
+                penalizeIntegrity('Biometric override failed! Check hole y-value (5 + 5 = 10) and Remainder P(2) = -5.');
+            }
+        }
+
+        function updateChamber3Status() {
+            const count = (GAME.locks['3A'] ? 1 : 0) + (GAME.locks['3B'] ? 1 : 0);
+            document.getElementById('c3ProgressBadge').textContent = `${count} / 2 Locks Cracked`;
+            if (count === 2) {
+                document.getElementById('nextChamberBtn3').disabled = false;
+                showToast('🔓 CHAMBER 03 BIOMETRIC MIRROR UNLOCKED!');
+            }
+        }
+
+        /* =========================================================================
+           7. CHAMBER 4 LOGIC: SEQUENCE TUMBLERS & CONIC RADAR BLAST DOOR
+           ========================================================================= */
+        function stepTumbler(num, delta) {
+            if (GAME.locks['4A']) return;
+            SoundEngine.play('click');
+            const inp = document.getElementById(`tumbler${num}`);
+            inp.value = (parseInt(inp.value, 10) || 0) + delta;
+        }
+
+        function verifyLock4A() {
+            if (GAME.locks['4A']) return;
+            const t1 = parseInt(document.getElementById('tumbler1').value, 10);
+            const t2 = parseInt(document.getElementById('tumbler2').value, 10);
+            const t3 = parseInt(document.getElementById('tumbler3').value, 10);
+
+            if (t1 === 51 && t2 === 27 && t3 === 7) {
+                markLockSolved('4A', 'mod4A', 'status4A', 'btnLock4A');
+                updateChamber4Status();
+            } else {
+                penalizeIntegrity('Tumbler alignment rejected! Check a₁₂ = 7 + 11(4), S = 18/(1 - 1/3), and r = √49.');
+            }
+        }
+
+        function updateConicRadar() {
+            const h = parseInt(document.getElementById('sliderH').value, 10);
+            const k = parseInt(document.getElementById('sliderKConic').value, 10);
+            const r = parseInt(document.getElementById('sliderR').value, 10);
+
+            document.getElementById('valH').textContent = h;
+            document.getElementById('valKConic').textContent = k;
+            document.getElementById('valR').textContent = r;
+            document.getElementById('conicReadout').textContent = `Ring: Center (${h}, ${k}) • Radius r = ${r}`;
+
+            drawConicCanvas(h, k, r);
+        }
+
+        function drawConicCanvas(uh, uk, ur) {
+            const canvas = document.getElementById('conicCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            // Coordinate range: x in [-16, 16], y in [-8, 14] preserving aspect ratio
+            const cx0 = w * 0.52;
+            const cy0 = h * 0.62;
+            const scale = 11.5; // pixels per unit
+
+            const toX = x => cx0 + x * scale;
+            const toY = y => cy0 - y * scale;
+
+            // Grid
+            ctx.strokeStyle = 'rgba(52, 211, 153, 0.1)';
+            ctx.lineWidth = 1;
+            for (let gx = -16; gx <= 16; gx += 2) {
+                ctx.beginPath(); ctx.moveTo(toX(gx), 0); ctx.lineTo(toX(gx), h); ctx.stroke();
+            }
+            for (let gy = -8; gy <= 14; gy += 2) {
+                ctx.beginPath(); ctx.moveTo(0, toY(gy)); ctx.lineTo(w, toY(gy)); ctx.stroke();
+            }
+
+            // Axes
+            ctx.strokeStyle = 'rgba(226, 232, 240, 0.35)';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(0, toY(0)); ctx.lineTo(w, toY(0));
+            ctx.moveTo(toX(0), 0); ctx.lineTo(toX(0), h);
+            ctx.stroke();
+
+            // Target Conic Circle: (-3, 5), r = 7 (Dashed Bronze)
+            const tc = GAME.targetCircle;
+            ctx.save();
+            ctx.setLineDash([6, 4]);
+            ctx.strokeStyle = '#e0b370';
+            ctx.lineWidth = 2.8;
+            ctx.beginPath();
+            ctx.arc(toX(tc.h), toY(tc.k), tc.r * scale, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = '#e0b370';
+            ctx.beginPath();
+            ctx.arc(toX(tc.h), toY(tc.k), 3.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // User Conic Circle (Solid Emerald)
+            ctx.strokeStyle = '#34d399';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.arc(toX(uh), toY(uk), ur * scale, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = '#34d399';
+            ctx.beginPath();
+            ctx.arc(toX(uh), toY(uk), 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.font = 'bold 11px monospace';
+            ctx.fillStyle = '#e0b370';
+            ctx.fillText('--- BLAST DOOR SEAL', 12, 18);
+            ctx.fillStyle = '#34d399';
+            ctx.fillText('─── YOUR LOCK RING', 12, 34);
+        }
+
+        function verifyLock4B() {
+            if (GAME.locks['4B']) return;
+            const h = parseInt(document.getElementById('sliderH').value, 10);
+            const k = parseInt(document.getElementById('sliderKConic').value, 10);
+            const r = parseInt(document.getElementById('sliderR').value, 10);
+            const tc = GAME.targetCircle;
+
+            if (h === tc.h && k === tc.k && r === tc.r) {
+                markLockSolved('4B', 'mod4B', 'status4B', 'btnLock4B');
+                updateChamber4Status();
+            } else {
+                penalizeIntegrity('Conic alignment off! Remember (x - h)² + (y - k)² = r² flips signs for h and k.');
+            }
+        }
+
+        function updateChamber4Status() {
+            const count = (GAME.locks['4A'] ? 1 : 0) + (GAME.locks['4B'] ? 1 : 0);
+            document.getElementById('c4ProgressBadge').textContent = `${count} / 2 Locks Cracked`;
+            if (count === 2) {
+                document.getElementById('escapeVaultBtn').disabled = false;
+                showToast('🔓 MASTER BLAST DOOR DISENGAGED! Pull the hydraulic lever!');
+            }
+        }
+
+        /* =========================================================================
+           8. SHARED LOCK HELPER, VICTORY DEBRIEF & SHUFFLE REPLAY
+           ========================================================================= */
+        function markLockSolved(lockKey, modId, statusId, btnId) {
+            GAME.locks[lockKey] = true;
+            SoundEngine.play('success');
+            document.getElementById(modId).classList.add('solved');
+            const st = document.getElementById(statusId);
+            st.textContent = 'CRACKED ✓';
+            st.classList.add('unlocked');
+            const btn = document.getElementById(btnId);
+            btn.disabled = true;
+            btn.textContent = 'Lock Disengaged ✓';
+        }
+
+        function completeEscapeMission() {
+            if (GAME.timerInterval) clearInterval(GAME.timerInterval);
+            GAME.currentChamber = 5;
+            SoundEngine.play('success');
+
+            document.getElementById('repTime').textContent = formatTime(GAME.elapsedSeconds);
+            document.getElementById('repIntegrity').textContent = `${GAME.integrity} / ${GAME.maxIntegrity}`;
+            document.getElementById('repHintsUsed').textContent = GAME.hintsUsed;
+
+            let rating = 'S-RANK (MASTER)';
+            if (GAME.integrity === 5 && GAME.hintsUsed === 0) rating = 'S+ APEX ARCHITECT';
+            else if (GAME.integrity >= 4) rating = 'A-RANK (ELITE)';
+            else if (GAME.integrity >= 2) rating = 'B-RANK (OPERATIVE)';
+            else rating = 'C-RANK (SURVIVOR)';
+            document.getElementById('repRating').textContent = rating;
+
+            transitionToScreen('debriefScreen', 'VAULT BREACHED');
+        }
+
+        function restartWithShuffledValues() {
+            // Shuffle exponential target curve from clean Algebra 2 presets
+            const expPresets = [
+                { a: 2, b: 2, k: -1 },
+                { a: 3, b: 0.5, k: 2 },
+                { a: 1, b: 3, k: -2 },
+                { a: 2, b: 1.5, k: 1 }
+            ];
+            const pick = expPresets[Math.floor(Math.random() * expPresets.length)];
+            GAME.targetExp = pick;
+
+            // Reset inputs & UI classes
+            ['1A', '1B', '2A', '2B', '3A', '3B', '4A', '4B'].forEach(k => {
+                document.getElementById(`mod${k}`).classList.remove('solved');
+                const st = document.getElementById(`status${k}`);
+                st.textContent = k === '2B' ? 'LASERS ACTIVE' : 'LOCKED';
+                st.classList.remove('unlocked');
+                document.getElementById(`btnLock${k}`).disabled = false;
+            });
+
+            document.getElementById('btnLock1A').textContent = 'Lock In Frequency Signal';
+            document.getElementById('btnLock1B').textContent = 'Verify 4-Digit Cipher';
+            document.getElementById('btnLock2A').textContent = 'Engage Power Converters';
+            document.getElementById('btnLock2B').textContent = 'Cut Laser Power Grid';
+            document.getElementById('btnLock3A').textContent = 'Synthesize Inverse Mirror';
+            document.getElementById('btnLock3B').textContent = 'Execute Biometric Override';
+            document.getElementById('btnLock4A').textContent = 'Engage Tumbler Rings';
+            document.getElementById('btnLock4B').textContent = 'Lock Conic Seal';
+
+            ['inp2A_1', 'inp2A_2', 'inp2A_3A', 'inp2A_3B', 'inp2B_1', 'inp3B_1', 'inp3B_2'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+
+            document.getElementById('laserBar1').classList.remove('neutralized');
+            document.getElementById('laserBar2').classList.remove('neutralized');
+            document.getElementById('brk_neg2').classList.remove('selected', 'rejected');
+            document.getElementById('brk_pos3').classList.remove('selected', 'rejected');
+
+            ['nextChamberBtn1', 'nextChamberBtn2', 'nextChamberBtn3', 'escapeVaultBtn'].forEach(id => {
+                document.getElementById(id).disabled = true;
+            });
+
+            [1, 2, 3, 4].forEach(c => {
+                document.getElementById(`c${c}ProgressBadge`).textContent = '0 / 2 Locks Cracked';
+                const hb = document.getElementById(`hintBox${c}`);
+                hb.classList.add('hidden');
+                hb.innerHTML = '';
+            });
+
+            document.getElementById('sliderA').value = 1;
+            document.getElementById('sliderB').value = 2;
+            document.getElementById('sliderK').value = 0;
+            document.getElementById('sliderH').value = 0;
+            document.getElementById('sliderKConic').value = 0;
+            document.getElementById('sliderR').value = 4;
+
+            startEscapeMission(GAME.zenMode);
+        }
+
+        let toastTimer = null;
+        function showToast(msg, isError = false) {
+            const el = document.getElementById('toastAlert');
+            el.textContent = msg;
+            el.classList.toggle('error', isError);
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.classList.remove('show');
+            }, 3400);
+        }
+    </script>
+</body>
+</html>
